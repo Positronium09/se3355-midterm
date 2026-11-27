@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>emulator</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #111;
+        overflow: hidden;
+      }
+      #game {
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <script>
+      let started = false;
+      let pausedByHost = false;
+
+      window.addEventListener("message", event => {
+        if (event.origin !== window.location.origin) return;
+        const msg = event.data || {};
+
+        if (msg.type === "load" && !started) {
+          started = true;
+          window.EJS_player = "#game";
+          window.EJS_core = "gb";
+          window.EJS_gameUrl = msg.rom;
+          if (msg.patch) window.EJS_gamePatchUrl = msg.patch;
+          window.EJS_gameName = msg.name;
+          window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+          window.EJS_color = "#4ea1ff";
+          window.EJS_backgroundColor = "#111";
+          window.EJS_startOnLoaded = true;
+          const script = document.createElement("script");
+          script.src = window.EJS_pathtodata + "loader.js";
+          document.body.appendChild(script);
+        }
+
+        const emu = window.EJS_emulator;
+        if (!emu || !emu.started) return;
+        if (msg.type === "pause" && !emu.paused) {
+          emu.gameManager.saveSaveFiles();
+          emu.togglePlaying();
+          pausedByHost = true;
+        }
+        if (msg.type === "resume" && pausedByHost) {
+          pausedByHost = false;
+          if (emu.paused) emu.togglePlaying();
+        }
+      });
+
+      window.parent.postMessage(
+        { type: "emulator-ready" },
+        window.location.origin
+      );
+    </script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #111;
+  --panel: #151515;
+  --panel-2: #212121;
+  --line: #1b1b1b;
+  --grid: #212121;
+  --limit: #545454;
+  --text: #e6edf3;
+  --muted: #7d8aa0;
+  --accent: #4ea1ff;
+  --font:
+    "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-grid: var(--grid);
+  --color-limit: var(--limit);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+
+  --radius-sm: 3px;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--limit) transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+select option {
+  background: var(--panel-2);
+}
